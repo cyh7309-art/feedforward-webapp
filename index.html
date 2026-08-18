@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>피드포워드 센터원 평가</title>
+    <!-- 📌 텔레그램 웹앱 API 필수 스크립트 -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        /* 텔레그램 테마에 맞춘 기본 디자인 (라이트/다크모드 자동 대응) */
+        /* 텔레그램 테마에 맞춘 기본 디자인 */
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--tg-theme-bg-color, #ffffff);
@@ -45,7 +46,7 @@
             font-size: 0.95rem;
         }
         
-        /* 표면 항목(숫자 입력칸) 스타일 */
+        /* 숫자 입력칸 스타일 */
         input[type="number"] {
             width: 100%;
             padding: 12px;
@@ -57,7 +58,7 @@
             font-size: 1rem;
         }
 
-        /* 이면 항목(1~5점 라디오 버튼) 스타일 */
+        /* 1~5점 라디오 버튼 스타일 */
         .radio-group {
             display: flex;
             justify-content: space-between;
@@ -103,6 +104,9 @@
 
     <form id="evalForm">
 
+        <!-- ========================================== -->
+        <!-- 1. 표면 항목 (숫자 입력형) -->
+        <!-- ========================================== -->
         <h2>📌 표면 항목</h2>
         
         <div class="question-box">
@@ -110,81 +114,45 @@
             <input type="number" id="s_total" min="0" required placeholder="예: 10">
         </div>
         <div class="question-box">
-            <label class="question-title">주 3회 출석수</label>
+            <label class="question-title">주 3회 출석수 (라이브+보강)</label>
             <input type="number" id="s_att3" min="0" required placeholder="예: 5">
         </div>
         <div class="question-box">
-            <label class="question-title">주 2회 출석수</label>
+            <label class="question-title">주 2회 출석수 (라이브+보강)</label>
             <input type="number" id="s_att2" min="0" required placeholder="예: 3">
         </div>
         <div class="question-box">
-            <label class="question-title">주 1회 출석수</label>
+            <label class="question-title">주 1회 출석수 (라이브+보강)</label>
             <input type="number" id="s_att1" min="0" required placeholder="예: 1">
         </div>
         <div class="question-box">
             <label class="question-title">결석수</label>
             <input type="number" id="s_absent" min="0" required placeholder="예: 1">
         </div>
+        <!-- 📌 새로 추가된 항목 -->
+        <div class="question-box">
+            <label class="question-title">교사열매 보유 수 (육따기 이상)</label>
+            <input type="number" id="s_fruit" min="0" required placeholder="예: 2">
+        </div>
 
 
+        <!-- ========================================== -->
+        <!-- 2. 이면 항목 (1~5점 척도) -->
+        <!-- ========================================== -->
         <h2>📌 이면 항목 (각 1~5점)</h2>
 
-        <h3>1️⃣ 자기관리</h3>
         <script>
-            // 반복되는 질문 렌더링을 위한 자바스크립트 배열 
+            // 20개 문항 렌더링 스크립트
             const parts = [
-                {
-                    partNum: 1,
-                    questions: [
-                        "1) 근태 — 시간 엄수, 출결 상태",
-                        "2) 재정관리 — 개인 재정 관리 능력",
-                        "3) 건강관리 — 신체·정신 건강 유지",
-                        "4) 영혼관리 — 영적 생활(기도, 말씀 등)"
-                    ]
-                },
-                {
-                    partNum: 2, title: "2️⃣ 강의 및 보강",
-                    questions: [
-                        "1) 논리력 — 논리적 구성 및 전개",
-                        "2) 교안 숙지 — 교안 내용 숙지도",
-                        "3) 발성 및 발음 — 명확한 발성과 발음",
-                        "4) 전달력 — 핵심 메시지 전달 능력"
-                    ]
-                },
-                {
-                    partNum: 3, title: "3️⃣ 상담",
-                    questions: [
-                        "1) 공감력 — 상대방 감정 이해",
-                        "2) 말씀활용력 — 상담 시 말씀 적용 능력",
-                        "3) 심령을 보는 눈 — 영적 분별력",
-                        "4) 상담 기타 — 전반적 상담 역량"
-                    ]
-                },
-                {
-                    partNum: 4, title: "4️⃣ 행정 및 운영",
-                    questions: [
-                        "1) 신속·정확 — 업무 처리 속도와 정확성",
-                        "2) 연구심 — 자기계발과 학습 노력",
-                        "3) 조직 운영 — 조직 관리 및 운영 능력",
-                        "4) 회의 운영 — 회의 진행 및 의사결정"
-                    ]
-                },
-                {
-                    partNum: 5, title: "5️⃣ 사명자간 소통",
-                    questions: [
-                        "1) 질서 순종 — 규율 준수와 순종",
-                        "2) 협력 — 팀워크 및 협동심",
-                        "3) 자발적 봉사 — 주도적 봉사 참여",
-                        "4) 바른 언행/태도 — 모범적 언행과 태도"
-                    ]
-                }
+                { partNum: 1, title: "1️⃣ 자기관리", questions: ["1) 근태 — 시간 엄수, 출결 상태", "2) 재정관리 — 개인 재정 관리 능력", "3) 건강관리 — 신체·정신 건강 유지", "4) 영혼관리 — 영적 생활(기도, 말씀 등)"] },
+                { partNum: 2, title: "2️⃣ 강의 및 보강", questions: ["1) 논리력 — 논리적 구성 및 전개", "2) 교안 숙지 — 교안 내용 숙지도", "3) 발성 및 발음 — 명확한 발성과 발음", "4) 전달력 — 핵심 메시지 전달 능력"] },
+                { partNum: 3, title: "3️⃣ 상담", questions: ["1) 공감력 — 상대방 감정 이해", "2) 말씀활용력 — 상담 시 말씀 적용 능력", "3) 심령을 보는 눈 — 영적 분별력", "4) 상담 기타 — 전반적 상담 역량"] },
+                { partNum: 4, title: "4️⃣ 행정 및 운영", questions: ["1) 신속·정확 — 업무 처리 속도와 정확성", "2) 연구심 — 자기계발과 학습 노력", "3) 조직 운영 — 조직 관리 및 운영 능력", "4) 회의 운영 — 회의 진행 및 의사결정"] },
+                { partNum: 5, title: "5️⃣ 사명자간 소통", questions: ["1) 질서 순종 — 규율 준수와 순종", "2) 협력 — 팀워크 및 협동심", "3) 자발적 봉사 — 주도적 봉사 참여", "4) 바른 언행/태도 — 모범적 언행과 태도"] }
             ];
 
-            // 질문 HTML 자동 생성
             parts.forEach(part => {
-                if(part.partNum > 1) {
-                    document.write(`<h3>${part.title}</h3>`);
-                }
+                document.write(`<h3>${part.title}</h3>`);
                 part.questions.forEach((q, index) => {
                     const qNum = index + 1;
                     const radioName = `q${part.partNum}_${qNum}`;
@@ -204,27 +172,32 @@
             });
         </script>
 
+        <!-- 제출 버튼 -->
         <button type="submit">제출하기</button>
     </form>
 
+    <!-- ========================================== -->
+    <!-- 3. 데이터 전송 자바스크립트 로직 -->
+    <!-- ========================================== -->
     <script>
-        // 텔레그램 앱 초기화 (화면 꽉 채우기)
+        // 텔레그램 화면 꽉 채우기
         window.Telegram.WebApp.ready();
         window.Telegram.WebApp.expand();
 
         document.getElementById('evalForm').addEventListener('submit', function(e) {
-            e.preventDefault(); // 기본 제출 새로고침 방지
+            e.preventDefault(); // 새로고침 방지
             
-            // 1) 표면 항목 수집 (빈 칸이면 0으로 처리)
+            // 1) 표면 항목 수집 (6개 항목으로 확장)
             const surface = [
                 parseInt(document.getElementById('s_total').value) || 0,
                 parseInt(document.getElementById('s_att3').value) || 0,
                 parseInt(document.getElementById('s_att2').value) || 0,
                 parseInt(document.getElementById('s_att1').value) || 0,
-                parseInt(document.getElementById('s_absent').value) || 0
+                parseInt(document.getElementById('s_absent').value) || 0,
+                parseInt(document.getElementById('s_fruit').value) || 0  // 📌 교사열매 데이터 수집 추가
             ];
 
-            // 2) 이면 항목 점수 합산 수집 (파이썬 봇이 [파트1합, 파트2합...]을 원하므로 미리 더해서 보냄)
+            // 2) 이면 항목 점수 파트별 합산
             const partsArray = [];
             for(let i = 1; i <= 5; i++) {
                 let partSum = 0;
@@ -240,13 +213,13 @@
                 partsArray.push(partSum);
             }
 
-            // 3) 보낼 데이터 JSON 구조 만들기
+            // 3) 전송할 데이터 JSON 형태로 묶기
             const dataToBot = {
                 surface: surface,
                 parts: partsArray
             };
 
-            // 4) 텔레그램 봇으로 데이터 전송 및 미니앱 닫기
+            // 4) 텔레그램 파이썬 봇으로 데이터 쏘기
             window.Telegram.WebApp.sendData(JSON.stringify(dataToBot));
         });
     </script>
